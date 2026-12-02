@@ -1,0 +1,33 @@
+name: svitlo
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: svitlo
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check schedule and notify
+        run: python svitlo_bot.py --once
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          QUEUE: "3.2"
+          WARN_MIN: "30"
+          STATE_FILE: state.json
+      - name: Save state
+        run: |
+          git config user.name "svitlo-bot"
+          git config user.email "svitlo-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "state [skip ci]" && git push)
