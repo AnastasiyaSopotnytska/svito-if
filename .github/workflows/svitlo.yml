@@ -25,6 +25,7 @@ jobs:
           QUEUE: "3.2"
           WARN_MIN: "30"
           STATE_FILE: state.json
+          SUBSCRIBERS: ${{ secrets.SUBSCRIBERS }}
       - name: Save state
         run: |
           git config user.name "svitlo-bot"
